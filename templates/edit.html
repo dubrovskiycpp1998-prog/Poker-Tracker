@@ -1,0 +1,27 @@
+ <!DOCTYPE html>
+ <html lang="ru">
+ <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+ <link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+</head>
+
+<body>
+<main class="container">
+<form action="/edit/{{ session.id }}" method="post">
+    <input name="session_date" type="date" value="{{ session.session_date.isoformat() }}" required>
+    <input name = "room" type="text" value="{{ session.room }}" required>
+    <input name = "buy_in" type="number" value="{{ session.buy_in}}" step="0.01" required>
+    <input name = "cash_out" type="number" value="{{ session.cash_out }}" step="0.01" required>
+    <input name = "hands" type="number" value="{{ session.hands  }}" required> 
+    <input name = "minutes" type="number" value="{{ session.minutes }}" required>
+    <button type="submit">Сохранить изменения</button>
+    <a href="/" role="button" class="secondary">Отмена</a>
+</form>
+</main>
+</body>
+</html>

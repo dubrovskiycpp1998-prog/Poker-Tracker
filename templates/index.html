@@ -1,0 +1,110 @@
+ <!DOCTYPE html>
+ <html lang="ru">
+ <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+ <link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+ 
+<body>
+
+<style>
+    :root {
+    --pico-border-radius: 2rem;
+    --pico-typography-spacing-vertical: 1.5rem;
+    --pico-form-element-spacing-vertical: 1rem;
+    --pico-form-element-spacing-horizontal: 1.25rem;
+  }
+  h1 {
+    --pico-font-family: Roboto;
+    --pico-font-weight: 400;
+    --pico-typography-spacing-vertical: 0.5rem;
+  }
+</style>
+<main class="container">
+<h1>POKER TRACKER</h1>
+<div class="grid"> 
+    <article> <small>Общий профит</small> <h2>{{ profit }} $</h2> </article>
+    <article> <small>Общая почасовка</small> <h2>{{ hourly_rate }} $/час </h2> </article>
+    <article> <small>Общее количество рук </small> <h2>{{ hands }} </h2> </article>
+    <article> <small>Общее количество часов </small> <h2>{{ hours }} </h2> </article>
+    <article> <small>Всего сессий </small> <h2>{{ amount_sessions }} </h2> </article>
+
+ </div>
+
+<form action="/add"
+    method="post">
+    <input name="session_date" type="date" value="{{ today }}" required>
+    <input name = "room" type="text" placeholder="Рум" required>
+    <input name = "buy_in" type="number" placeholder= "Баланс до сессии" step="0.01" required>
+    <input name = "cash_out" type="number" placeholder= "Баланс после" step="0.01" required>
+    <input name = "hands" type="number" placeholder= "Количество рук" required> 
+    <input name = "minutes" type="number" placeholder= "Отыгранное время в минутах" required>
+    
+
+    <button type="submit">Сохранить</button>
+</form>
+
+<table>
+        <thead>
+        <tr><th>Дата</th>
+            <th>Рум</th>
+            <th>Баланс до сессии</th>
+            <th>Баланс после сессии</th>
+            <th>Профит</th>
+            <th>Руки</th>
+            <th>Минуты</th>
+            <th>Действие</th>
+        </tr>
+        </thead>
+            
+        <tbody>
+            {% for session in sessions %} 
+            <tr> 
+                <td>{{ session.session_date }}</td>
+                <td> {{ session.room }}</td> 
+                <td>{{ session.buy_in }}</td>     
+                <td>{{ session.cash_out }}</td>     
+                <td>{{ session.profit }}</td>     
+                <td>{{ session.hands }}</td>     
+                <td>{{ session.minutes }}</td>
+                <td><form method="post" action="/delete/{{ session.id }}">
+                    <button type="submit"> Удалить
+                    </button> 
+                <a href="/edit/{{ session.id }}" role="button" class="secondary">Изменить
+                </a>
+
+                </form>
+                </td>    
+            </tr>
+            {% endfor %}
+        </tbody>
+        
+    </table>
+
+<article style="position: relative; height: 300px;">
+    <canvas id="bankrollChart"></canvas>
+</article>
+
+
+</main>
+<script>
+    const labels = {{ labels | tojson }};
+    const bankrollData = {{ bankroll_data | tojson }};
+    const ctx = document.getElementById('bankrollChart');
+    new Chart(ctx, { type: 'line', 
+                    data: 
+                    {labels,
+                    datasets: [{ label: 'Профит', data: bankrollData, 
+                    borderColor: '#01aaff', tension: 0.2 }]},
+                    options: { responsive: true, maintainAspectRatio: false }
+                    
+                    })
+</script>
+</body>
+</html>
